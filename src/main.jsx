@@ -66,6 +66,7 @@ import {
   desktop,
   call,
   uid,
+  addedKeyId,
   cleanError,
   osLabel,
   credentialStoreLabel,
@@ -130,6 +131,12 @@ function App() {
     } catch (e) {
       notify(e, true);
     }
+  };
+  /** Imports or creates a key in the library and returns its id; rejects with the reason. */
+  const addKey = async (command, args) => {
+    const result = await call(command, args);
+    setData(result);
+    return addedKeyId(data.keys, result.keys);
   };
   const saveSettings = async (next, quiet = false) => {
     const previous = settingsRef.current;
@@ -1095,6 +1102,8 @@ function App() {
           workspaces={view.workspaces}
           workspaceId={view.active.id}
           folderId={modal.host ? undefined : modal.folderId ?? folder}
+          os={data.os}
+          importKey={(args) => addKey("import_key", args)}
           close={() => setModal(null)}
           save={(host) =>
             run(async () => {
@@ -1168,11 +1177,10 @@ function App() {
           os={data.os}
           close={() => setModal(null)}
           save={async (args) => {
-            const result = await call(
+            await addKey(
               modal.mode === "generate" ? "generate_key" : "import_key",
               args,
             );
-            setData(result);
             setModal(null);
             notify("SSH key đã được lưu vào thư viện.");
           }}
