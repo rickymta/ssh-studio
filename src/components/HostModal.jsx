@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   KeyRound,
+  FileInput,
   Check,
   LoaderCircle,
   LockKeyhole,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { uid } from "../lib.js";
 import { flatFolders } from "../folders.js";
+import { KeyModal } from "./KeyModal.jsx";
 import { Button, Modal, Field } from "./ui.jsx";
 
 const methods = [
@@ -36,6 +38,8 @@ export function HostModal({
   workspaces = [],
   workspaceId = "",
   folderId,
+  os,
+  importKey,
   close,
   save,
 }) {
@@ -78,6 +82,7 @@ export function HostModal({
         : "direct",
   );
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
   const folderChoices = flatFolders(
     workspaces.find((w) => w.id === form.workspaceId)?.folders || [],
   );
@@ -91,11 +96,12 @@ export function HostModal({
       setForm({ ...form, proxy: { ...form.proxy, [key]: e.target.value } }),
   });
   const jumpChoices = hosts.filter((h) => h.id !== form.id);
-  return (
+  const editor = (
     <Modal
       title={host ? "Chỉnh sửa server" : "Thêm server"}
       subtitle="Lưu cấu hình và kết nối bất cứ khi nào bạn cần."
-      close={close}
+      // Escape reaches both dialogs: while the key dialog is open it must only close that one.
+      close={importing ? () => {} : close}
       wide
     >
       <form
@@ -187,7 +193,7 @@ export function HostModal({
                   <option value="">Gốc workspace</option>
                   {folderChoices.map(({ folder, depth }) => (
                     <option key={folder.id} value={folder.id}>
-                      {"2003".repeat(depth - 1)}
+                      {"\u2003".repeat(depth - 1)}
                       {folder.name}
                     </option>
                   ))}
@@ -212,17 +218,27 @@ export function HostModal({
           </Field>
           {form.auth === "key" ? (
             <Field label="SSH key">
-              <select required {...field("keyId")}>
-                <option value="">Chọn key từ thư viện</option>
-                {keys.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.name} · {k.algorithm}
-                  </option>
-                ))}
-              </select>
+              <div className="key-picker">
+                <select required {...field("keyId")}>
+                  <option value="">Chọn key từ thư viện</option>
+                  {keys.map((k) => (
+                    <option key={k.id} value={k.id}>
+                      {k.name} · {k.algorithm}
+                    </option>
+                  ))}
+                </select>
+                <Button
+                  type="button"
+                  icon={FileInput}
+                  onClick={() => setImporting(true)}
+                >
+                  Nhập key
+                </Button>
+              </div>
               {!keys.length && (
                 <small>
-                  Đóng hộp thoại và vào SSH Keys để nhập hoặc tạo key trước.
+                  Thư viện chưa có key nào. Bấm “Nhập key”, hoặc tạo key mới ở
+                  trang SSH Keys.
                 </small>
               )}
             </Field>
@@ -400,5 +416,22 @@ export function HostModal({
         </div>
       </form>
     </Modal>
+  );
+  return (
+    <>
+      {editor}
+      {importing && (
+        <KeyModal
+          mode="import"
+          os={os}
+          close={() => setImporting(false)}
+          save={async (args) => {
+            const keyId = await importKey(args);
+            setForm((current) => ({ ...current, keyId }));
+            setImporting(false);
+          }}
+        />
+      )}
+    </>
   );
 }

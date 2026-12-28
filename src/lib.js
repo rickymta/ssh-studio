@@ -252,6 +252,11 @@ export function passwordProblem(password, confirmation, min = 8) {
 export const backupFileName = (date = new Date()) =>
   `ssh-studio-${date.toISOString().slice(0, 10)}.sshstudio-backup`;
 /** "id_ed25519_work-laptop" style default name for an exported key. */
+/** Id of the key that `after` has and `before` does not (the one just imported or created). */
+export function addedKeyId(before = [], after = []) {
+  const known = new Set(before.map((k) => k.id));
+  return after.find((k) => !known.has(k.id))?.id || "";
+}
 export const keyFileName = (key) =>
   `id_${String(key.algorithm || "key")
     .toLowerCase()

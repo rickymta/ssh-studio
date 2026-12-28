@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addedKeyId,
   backupFileName,
   binaryBytes,
   clipboardChord,
@@ -295,6 +296,14 @@ describe("key export and backups (F6)", () => {
     expect(
       keyFileName({ algorithm: "ssh-ed25519", name: "Work Laptop!" }),
     ).toBe("id_ed25519_work-laptop");
+  });
+  it("finds the key that was just added", () => {
+    const before = [{ id: "a" }, { id: "b" }];
+    expect(addedKeyId(before, [{ id: "b" }, { id: "c" }, { id: "a" }])).toBe(
+      "c",
+    );
+    expect(addedKeyId(undefined, [{ id: "a" }])).toBe("a");
+    expect(addedKeyId(before, before)).toBe("");
   });
   it("summarises a restore", () => {
     expect(

@@ -55,7 +55,7 @@ npm start
 - Đồng bộ thư mục: so sánh local ↔ remote, xem trước, chọn chiều và từng mục; chế độ mirror (xóa phía đích) phải xác nhận riêng.
 
 **SSH key & dữ liệu**
-- Nhập private key OpenSSH / PEM / PuTTY `.ppk` (v2, v3, có hoặc không passphrase); tạo key Ed25519; sao chép public key; dùng chung key cho nhiều server.
+- Nhập private key OpenSSH / PEM / PuTTY `.ppk` (v2, v3, có hoặc không passphrase); tạo key Ed25519; sao chép public key; dùng chung key cho nhiều server; nhập key ngay trong form server (nút **Nhập key**), key mới được chọn luôn.
 - Xuất private key ra file OpenSSH, tùy chọn passphrase.
 - Sao lưu toàn bộ workspace (server, key, mật khẩu đã lưu, mật khẩu proxy, known hosts) vào file `.sshstudio-backup` mã hóa bằng mật khẩu riêng; khôi phục có xem trước và gộp không phá dữ liệu.
 - Xác nhận SHA256 fingerprint lần đầu; Known Hosts; chặn khi host key thay đổi.
