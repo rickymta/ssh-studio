@@ -193,7 +193,7 @@ export function HostModal({
                   <option value="">Gốc workspace</option>
                   {folderChoices.map(({ folder, depth }) => (
                     <option key={folder.id} value={folder.id}>
-                      {"2003".repeat(depth - 1)}
+                      {"\u2003".repeat(depth - 1)}
                       {folder.name}
                     </option>
                   ))}
