@@ -4,6 +4,16 @@ Các thay đổi đáng chú ý của SSH Studio. Định dạng theo [Keep a Ch
 phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/). Mục mới được `npm run release` tự thêm
 từ commit (Conventional Commits) kể từ tag trước.
 
+## [0.3.1] - 2026-12-28
+
+### Tính năng
+
+- nhập SSH key ngay trong form server
+
+### Sửa lỗi
+
+- thư mục con trong form server hiện thừa "2003" trước tên
+
 ## [0.3.0] - 2026-11-22
 
 ### Launchpad (Ctrl+Shift+D)
